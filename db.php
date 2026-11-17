@@ -23,6 +23,8 @@ $db->exec("CREATE TABLE IF NOT EXISTS stores (
     price_selector TEXT NOT NULL,
     link_selector TEXT NOT NULL,
     title_selector TEXT NOT NULL,
+    availability_selector TEXT,
+    image_selector TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id)
 )");
 
@@ -44,6 +46,8 @@ $db->exec("CREATE TABLE IF NOT EXISTS product_matches (
     found_title TEXT,
     found_url TEXT,
     last_price TEXT,
+    availability TEXT,
+    image_url TEXT,
     last_checked DATETIME,
     FOREIGN KEY (product_id) REFERENCES products(id),
     FOREIGN KEY (store_id) REFERENCES stores(id)

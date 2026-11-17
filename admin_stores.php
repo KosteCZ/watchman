@@ -121,7 +121,7 @@ $stores = getStores($db, $userId);
                     <input type="text" name="name" value="<?php echo htmlspecialchars($editStore['name'] ?? ''); ?>" required>
                 </div>
                 <div class="form-group">
-                    <label>Vyhledávací URL šablona (např. https://www.planetaher.cz/vyhledavani?s=)</label>
+                    <label>Vyhledávací URL šablona (např. https://www.planetaher.cz/vyhledavani/?string=)</label>
                     <input type="url" name="search_url_template" value="<?php echo htmlspecialchars($editStore['search_url_template'] ?? ''); ?>" required>
                 </div>
                 <div style="display:flex; gap:10px;">
