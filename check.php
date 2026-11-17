@@ -1,5 +1,17 @@
 <?php
 // check.php - Multi-Store Search Engine
+@set_time_limit(0);
+@ini_set('max_execution_time', '0');
+
+// Stream output directly when executed via web/browser
+if (php_sapi_name() !== 'cli') {
+    header('Content-Type: text/plain; charset=utf-8');
+    while (ob_get_level()) {
+        ob_end_flush();
+    }
+    ob_implicit_flush(true);
+}
+
 require_once 'db.php';
 
 function fetchUrl($url) {
@@ -10,8 +22,8 @@ function fetchUrl($url) {
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
     curl_setopt($ch, CURLOPT_USERAGENT, $userAgent);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Někdy nutné na starších hostingových konfiguracích
     
     $html = curl_exec($ch);
@@ -60,16 +72,34 @@ function cssToXpath($selector) {
     return (strpos($xpathSelector, '/') !== 0) ? '//' . $xpathSelector : $xpathSelector;
 }
 
-// Get all active products and all stores
-$products = $db->query("SELECT * FROM products WHERE active = 1")->fetchAll(PDO::FETCH_ASSOC);
+// Support batching or single-product checks via URL parameters (?id=14 or ?limit=5&offset=0)
+$productId = isset($_GET['id']) ? (int) $_GET['id'] : null;
+$limit = isset($_GET['limit']) ? (int) $_GET['limit'] : null;
+$offset = isset($_GET['offset']) ? (int) $_GET['offset'] : 0;
+
+if ($productId) {
+    $stmt = $db->prepare("SELECT * FROM products WHERE id = ? AND active = 1");
+    $stmt->execute([$productId]);
+    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} elseif ($limit !== null) {
+    $stmt = $db->prepare("SELECT * FROM products WHERE active = 1 LIMIT ? OFFSET ?");
+    $stmt->execute([$limit, $offset]);
+    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} else {
+    $products = $db->query("SELECT * FROM products WHERE active = 1")->fetchAll(PDO::FETCH_ASSOC);
+}
+
 $stores = $db->query("SELECT * FROM stores")->fetchAll(PDO::FETCH_ASSOC);
 
 echo "[" . date('Y-m-d H:i:s') . " UTC] Starting discovery for " . count($products) . " products across " . count($stores) . " stores...\n";
+if (function_exists('flush')) flush();
 
 $pCount = 0;
 foreach ($products as $product) {
+    @set_time_limit(60); // Reset execution timer for each product
     $pCount++;
     echo "[$pCount/" . count($products) . "] Product: " . $product['name'] . "\n";
+    if (function_exists('flush')) flush();
     
     foreach ($stores as $store) {
         $searchUrl = $store['search_url_template'] . urlencode($product['name']);
@@ -158,9 +188,11 @@ foreach ($products as $product) {
             if (!$titleNode) echo "Title not found. ";
             echo "\n";
         }
+        if (function_exists('flush')) flush();
         // Small delay to be polite to the servers
         usleep(500000); // 0.5s
     }
 }
 
 echo "Done.\n";
+if (function_exists('flush')) flush();
