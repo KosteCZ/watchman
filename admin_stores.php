@@ -74,6 +74,7 @@ $stores = getStores($db, $userId);
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hlídač - Správa obchodů</title>
     <style>
         body { font-family: sans-serif; line-height: 1.6; margin: 20px; background: #f4f4f4; }
@@ -87,11 +88,20 @@ $stores = getStores($db, $userId);
         .btn-warning { background: #ffc107; color: #000; text-decoration: none; padding: 8px 12px; display: inline-block; }
         nav { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
         nav a { margin-right: 15px; text-decoration: none; color: #007bff; font-weight: bold; }
+        .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 10px; border: 1px solid #ddd; text-align: left; vertical-align: top; }
         th { background: #f8f8f8; }
         .card { border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        code { background: #eee; padding: 2px 4px; }
+        .selectors-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+        .selectors-grid .form-group { flex: 1 1 160px; }
+        code { background: #eee; padding: 2px 4px; word-break: break-all; }
+        @media (max-width: 600px) {
+            body { margin: 10px; }
+            .container { padding: 12px; }
+            nav a { display: inline-block; margin-bottom: 5px; }
+            .selectors-grid { flex-direction: column; gap: 0; }
+        }
     </style>
 </head>
 <body>
@@ -124,24 +134,24 @@ $stores = getStores($db, $userId);
                     <label>Vyhledávací URL šablona (např. https://www.planetaher.cz/vyhledavani/?string=)</label>
                     <input type="url" name="search_url_template" value="<?php echo htmlspecialchars($editStore['search_url_template'] ?? ''); ?>" required>
                 </div>
-                <div style="display:flex; gap:10px;">
-                    <div class="form-group" style="flex:1">
+                <div class="selectors-grid">
+                    <div class="form-group">
                         <label>Selektor ceny</label>
                         <input type="text" name="price_selector" value="<?php echo htmlspecialchars($editStore['price_selector'] ?? ''); ?>" placeholder=".price" required>
                     </div>
-                    <div class="form-group" style="flex:1">
+                    <div class="form-group">
                         <label>Selektor odkazu</label>
                         <input type="text" name="link_selector" value="<?php echo htmlspecialchars($editStore['link_selector'] ?? ''); ?>" placeholder=".product-name a" required>
                     </div>
-                    <div class="form-group" style="flex:1">
+                    <div class="form-group">
                         <label>Selektor názvu</label>
                         <input type="text" name="title_selector" value="<?php echo htmlspecialchars($editStore['title_selector'] ?? ''); ?>" placeholder=".product-name" required>
                     </div>
-                    <div class="form-group" style="flex:1">
+                    <div class="form-group">
                         <label>Selektor dostupnosti</label>
                         <input type="text" name="availability_selector" value="<?php echo htmlspecialchars($editStore['availability_selector'] ?? ''); ?>" placeholder=".stock">
                     </div>
-                    <div class="form-group" style="flex:1">
+                    <div class="form-group">
                         <label>Selektor obrázku</label>
                         <input type="text" name="image_selector" value="<?php echo htmlspecialchars($editStore['image_selector'] ?? ''); ?>" placeholder=".image img">
                     </div>
@@ -151,6 +161,7 @@ $stores = getStores($db, $userId);
             </form>
         </div>
 
+        <div class="table-wrap">
         <table>
             <thead>
                 <tr>
@@ -190,6 +201,7 @@ $stores = getStores($db, $userId);
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </body>
 </html>

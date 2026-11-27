@@ -14,15 +14,22 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hlídač - Správa uživatelů</title>
     <style>
         body { font-family: sans-serif; line-height: 1.6; margin: 20px; background: #f4f4f4; }
         .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
         nav { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
         nav a { margin-right: 15px; text-decoration: none; color: #007bff; font-weight: bold; }
+        .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
         th { background: #f8f8f8; }
+        @media (max-width: 600px) {
+            body { margin: 10px; }
+            .container { padding: 12px; }
+            nav a { display: inline-block; margin-bottom: 5px; }
+        }
     </style>
 </head>
 <body>
@@ -35,6 +42,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <a href="admin_users.php" style="color:#333">Uživatelé</a>
         </nav>
 
+        <div class="table-wrap">
         <table>
             <thead>
                 <tr>
@@ -53,6 +61,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </body>
 </html>

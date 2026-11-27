@@ -33,6 +33,7 @@ $products = getProducts($db, $userId);
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hlídač - Správa produktů</title>
     <style>
         body { font-family: sans-serif; line-height: 1.6; margin: 20px; background: #f4f4f4; }
@@ -49,6 +50,11 @@ $products = getProducts($db, $userId);
         th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
         th { background: #f8f8f8; }
         .card { border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        @media (max-width: 600px) {
+            body { margin: 10px; }
+            .container { padding: 12px; }
+            nav a { display: inline-block; margin-bottom: 5px; }
+        }
     </style>
 </head>
 <body>
