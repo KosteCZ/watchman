@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $userId = $_SESSION['user_id'];
+$isAdmin = (($_SESSION['role'] ?? 'USER') === 'ADMIN');
 $message = '';
 $editStore = null;
 
@@ -28,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = 'Obchod byl přidán.';
         }
     } elseif ($action === 'update') {
-        $id = $_POST['id'] ?? 0;
+        $id = (int) ($_POST['id'] ?? 0);
         $name = $_POST['name'] ?? '';
         $template = $_POST['search_url_template'] ?? '';
         $pSel = $_POST['price_selector'] ?? '';
@@ -36,36 +37,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tSel = $_POST['title_selector'] ?? '';
         $aSel = $_POST['availability_selector'] ?? '';
         $iSel = $_POST['image_selector'] ?? '';
-        $role = $_SESSION['role'] ?? 'USER';
         
-        $stmt = $db->prepare("SELECT user_id FROM stores WHERE id = ?");
-        $stmt->execute([$id]);
-        $store = $stmt->fetch();
-        if ($store && ($store['user_id'] != 0 || $role === 'ADMIN') && $id && $name && $template) {
-            updateStore($db, $id, $userId, $name, $template, $pSel, $lSel, $tSel, $aSel, $iSel);
+        if ($id && $name && $template && getStoreForManage($db, $id, $userId, $isAdmin)) {
+            updateStore($db, $id, $userId, $name, $template, $pSel, $lSel, $tSel, $aSel, $iSel, $isAdmin);
             $message = 'Obchod byl upraven.';
-        } elseif ($store['user_id'] == 0 && $role !== 'ADMIN') {
-            $message = 'Globální obchody může upravovat pouze ADMIN.';
+        } else {
+            $stmt = $db->prepare("SELECT user_id FROM stores WHERE id = ?");
+            $stmt->execute([$id]);
+            $store = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($store && $store['user_id'] == 0 && !$isAdmin) {
+                $message = 'Globální obchody může upravovat pouze ADMIN.';
+            }
         }
     } elseif ($action === 'delete') {
-        $id = $_POST['id'] ?? 0;
-        $role = $_SESSION['role'] ?? 'USER';
-        $stmt = $db->prepare("SELECT user_id FROM stores WHERE id = ?");
-        $stmt->execute([$id]);
-        $store = $stmt->fetch();
-        if ($store && ($store['user_id'] != 0 || $role === 'ADMIN')) {
-            deleteStore($db, $id, $userId);
+        $id = (int) ($_POST['id'] ?? 0);
+        if (deleteStore($db, $id, $userId, $isAdmin)) {
             $message = 'Obchod byl smazán.';
         } else {
-            $message = 'Globální obchody může mazat pouze ADMIN.';
+            $stmt = $db->prepare("SELECT user_id FROM stores WHERE id = ?");
+            $stmt->execute([$id]);
+            $store = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($store && $store['user_id'] == 0 && !$isAdmin) {
+                $message = 'Globální obchody může mazat pouze ADMIN.';
+            }
         }
     }
 }
 
 if (isset($_GET['edit'])) {
-    $stmt = $db->prepare("SELECT * FROM stores WHERE id = ? AND user_id = ?");
-    $stmt->execute([$_GET['edit'], $userId]);
-    $editStore = $stmt->fetch(PDO::FETCH_ASSOC);
+    $editStore = getStoreForManage($db, (int) $_GET['edit'], $userId, $isAdmin);
 }
 
 $stores = getStores($db, $userId);

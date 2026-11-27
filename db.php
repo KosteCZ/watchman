@@ -83,16 +83,29 @@ function addStore($db, $userId, $name, $template, $priceSel, $linkSel, $titleSel
     $stmt->execute([$userId, $name, $template, $priceSel, $linkSel, $titleSel, $availSel, $imgSel]);
 }
 
-function updateStore($db, $id, $userId, $name, $template, $priceSel, $linkSel, $titleSel, $availSel, $imgSel) {
-    $stmt = $db->prepare("UPDATE stores SET name = ?, search_url_template = ?, price_selector = ?, link_selector = ?, title_selector = ?, availability_selector = ?, image_selector = ? WHERE id = ? AND user_id = ?");
+function getStoreForManage($db, $id, $userId, $isAdmin = false) {
+    $ownerCondition = $isAdmin ? "(user_id = ? OR user_id = 0)" : "user_id = ?";
+    $stmt = $db->prepare("SELECT * FROM stores WHERE id = ? AND $ownerCondition");
+    $stmt->execute([$id, $userId]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function updateStore($db, $id, $userId, $name, $template, $priceSel, $linkSel, $titleSel, $availSel, $imgSel, $isAdmin = false) {
+    $ownerCondition = $isAdmin ? "(user_id = ? OR user_id = 0)" : "user_id = ?";
+    $stmt = $db->prepare("UPDATE stores SET name = ?, search_url_template = ?, price_selector = ?, link_selector = ?, title_selector = ?, availability_selector = ?, image_selector = ? WHERE id = ? AND $ownerCondition");
     $stmt->execute([$name, $template, $priceSel, $linkSel, $titleSel, $availSel, $imgSel, $id, $userId]);
 }
 
-function deleteStore($db, $id, $userId) {
+function deleteStore($db, $id, $userId, $isAdmin = false) {
+    if (!getStoreForManage($db, $id, $userId, $isAdmin)) {
+        return false;
+    }
     $db->beginTransaction();
     $db->prepare("DELETE FROM product_matches WHERE store_id = ?")->execute([$id]);
-    $db->prepare("DELETE FROM stores WHERE id = ? AND user_id = ?")->execute([$id, $userId]);
+    $db->prepare("DELETE FROM price_history WHERE store_id = ?")->execute([$id]);
+    $db->prepare("DELETE FROM stores WHERE id = ?")->execute([$id]);
     $db->commit();
+    return true;
 }
 
 // Product management functions
