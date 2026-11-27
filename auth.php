@@ -23,6 +23,7 @@ if ($action === 'register') {
         
         $_SESSION['user_id'] = $userId;
         $_SESSION['player_name'] = $playerName;
+        $_SESSION['role'] = 'USER';
         
         echo json_encode(['success' => true]);
     } catch (PDOException $e) {
@@ -70,7 +71,8 @@ if ($action === 'status') {
             'authenticated' => true,
             'user' => [
                 'id' => $_SESSION['user_id'],
-                'player_name' => $_SESSION['player_name']
+                'player_name' => $_SESSION['player_name'],
+                'role' => $_SESSION['role'] ?? 'USER'
             ]
         ]);
     } else {
