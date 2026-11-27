@@ -196,6 +196,12 @@ $isAuthenticated = isset($_SESSION['user_id']);
 
     <script>
         let myChart;
+        function parsePrice(raw) {
+            if (raw === null || raw === undefined) return NaN;
+            const normalized = String(raw).replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+            return parseFloat(normalized);
+        }
+
         async function showChart(productId, storeId, title) {
             const res = await fetch(`api_price_history.php?product_id=${productId}&store_id=${storeId}`);
             const rawData = await res.text();
@@ -218,7 +224,7 @@ $isAuthenticated = isset($_SESSION['user_id']);
                     labels: data.map(d => d.check_date),
                     datasets: [{ 
                         label: 'Vývoj ceny: ' + title, 
-                        data: data.map(d => parseFloat(d.price)),
+                        data: data.map(d => parsePrice(d.price)),
                         borderColor: '#28a745',
                         tension: 0.1
                     }]
