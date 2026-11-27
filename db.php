@@ -11,7 +11,8 @@ $db->exec("CREATE TABLE IF NOT EXISTS users (
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     player_name TEXT NOT NULL,
-    last_login DATETIME
+    last_login DATETIME,
+    role TEXT DEFAULT 'USER'
 )");
 
 // Stores: Where we search
@@ -51,6 +52,18 @@ $db->exec("CREATE TABLE IF NOT EXISTS product_matches (
     last_checked DATETIME,
     FOREIGN KEY (product_id) REFERENCES products(id),
     FOREIGN KEY (store_id) REFERENCES stores(id)
+)");
+
+// Price History: Daily price snapshots per product and store
+$db->exec("CREATE TABLE IF NOT EXISTS price_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    store_id INTEGER NOT NULL,
+    price TEXT,
+    check_date DATE NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (store_id) REFERENCES stores(id),
+    UNIQUE(product_id, store_id, check_date)
 )");
 
 // User helper functions
@@ -121,10 +134,17 @@ function addProduct($db, $userId, $name) {
 }
 
 function deleteProduct($db, $id, $userId) {
+    $stmt = $db->prepare("SELECT id FROM products WHERE id = ? AND user_id = ?");
+    $stmt->execute([$id, $userId]);
+    if (!$stmt->fetch()) {
+        return false;
+    }
     $db->beginTransaction();
     $db->prepare("DELETE FROM product_matches WHERE product_id = ?")->execute([$id]);
-    $db->prepare("DELETE FROM products WHERE id = ? AND user_id = ?")->execute([$id, $userId]);
+    $db->prepare("DELETE FROM price_history WHERE product_id = ?")->execute([$id]);
+    $db->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
     $db->commit();
+    return true;
 }
 
 function getProductMatches($db, $productId) {
