@@ -1,6 +1,7 @@
 # Local backups and debug/test artifacts
 ZALOHA-*/
-watchman_ZALOHA_*.db
+*ZALOHA*.db
+*zaloha*.db
 *_test.html
 *_results.html
 debug_*.php
