@@ -6,3 +6,6 @@ ZALOHA-*/
 *_results.html
 debug_*.php
 _favicon/
+
+# Local secrets
+config.php
